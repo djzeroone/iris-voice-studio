@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1500" viewBox="0 0 2200 1500">
+  <defs>
+    <style>
+      .bg { fill: #f7efe3; }
+      .phone { fill: #fffaf2; stroke: #201d19; stroke-width: 5; }
+      .title { font-family: Arial, Helvetica, sans-serif; font-size: 36px; font-weight: 700; fill: #201d19; }
+      .h { font-family: Arial, Helvetica, sans-serif; font-size: 25px; font-weight: 700; fill: #201d19; }
+      .s { font-family: Arial, Helvetica, sans-serif; font-size: 16px; fill: #6f6256; }
+      .b { font-family: Arial, Helvetica, sans-serif; font-size: 17px; fill: #302b25; }
+      .label { font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: 700; fill: #201d19; }
+      .card { fill: #ffffff; stroke: #eadbc9; stroke-width: 3; }
+      .peach { fill: #efa886; }
+      .peach2 { fill: #f8cfbc; }
+      .green { fill: #7da884; }
+      .green2 { fill: #dbe9dc; }
+      .line { stroke: #201d19; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .soft { stroke: #cdbba7; stroke-width: 3; fill: none; stroke-linecap: round; }
+      .arrow { stroke: #8f8172; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#8f8172"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="2200" height="1500"/>
+  <text x="80" y="82" class="title">Nabu Voice Studio Wireframe</text>
+  <text x="80" y="118" class="s">First-run setup gates the offline model, then users enter the core import-to-audio flow.</text>
+
+  <g transform="translate(70 180)">
+    <text x="0" y="-28" class="h">First-run onboarding</text>
+
+    <g transform="translate(0 0)">
+      <rect class="phone" width="260" height="470" rx="34"/>
+      <text x="28" y="58" class="h">Welcome</text>
+      <text x="28" y="90" class="s">Offline narration after setup.</text>
+      <rect x="28" y="140" width="204" height="90" rx="18" class="green2"/>
+      <text x="50" y="178" class="label">Privacy promise</text>
+      <text x="50" y="205" class="s">Documents stay local</text>
+      <rect x="28" y="350" width="204" height="56" rx="20" class="peach"/>
+      <text x="86" y="385" class="label">Get started</text>
+    </g>
+
+    <path d="M275 235 L335 235" class="arrow"/>
+
+    <g transform="translate(350 0)">
+      <rect class="phone" width="260" height="470" rx="34"/>
+      <text x="28" y="58" class="h">Account</text>
+      <text x="28" y="90" class="s">Marketing + preferences.</text>
+      <rect x="28" y="128" width="204" height="54" rx="14" class="card"/>
+      <text x="46" y="161" class="s">Email</text>
+      <rect x="28" y="196" width="204" height="54" rx="14" class="card"/>
+      <text x="46" y="229" class="s">Password / magic link</text>
+      <rect x="28" y="268" width="204" height="64" rx="16" class="green2"/>
+      <text x="46" y="295" class="label">Consent</text>
+      <text x="46" y="318" class="s">Product updates</text>
+      <rect x="28" y="378" width="204" height="50" rx="18" class="peach"/>
+      <text x="77" y="410" class="label">Create account</text>
+    </g>
+
+    <path d="M625 235 L685 235" class="arrow"/>
+
+    <g transform="translate(700 0)">
+      <rect class="phone" width="260" height="470" rx="34"/>
+      <text x="28" y="58" class="h">Device check</text>
+      <text x="28" y="90" class="s">Find the right local model.</text>
+      <rect x="28" y="134" width="204" height="150" rx="20" class="card"/>
+      <text x="48" y="168" class="label">Detected</text>
+      <text x="48" y="198" class="s">Android 14</text>
+      <text x="48" y="224" class="s">arm64-v8a</text>
+      <text x="48" y="250" class="s">6.4 GB free</text>
+      <rect x="28" y="312" width="204" height="72" rx="18" class="green2"/>
+      <text x="48" y="344" class="label">Balanced device</text>
+      <text x="48" y="369" class="s">Ready for local voice</text>
+    </g>
+
+    <path d="M975 235 L1035 235" class="arrow"/>
+
+    <g transform="translate(1050 0)">
+      <rect class="phone" width="260" height="470" rx="34"/>
+      <text x="28" y="58" class="h">Choose model</text>
+      <text x="28" y="90" class="s">Show size before download.</text>
+      <rect x="28" y="122" width="204" height="94" rx="18" class="peach2"/>
+      <text x="48" y="153" class="label">Recommended</text>
+      <text x="48" y="180" class="s">Balanced Voice</text>
+      <text x="48" y="203" class="s">680 MB download</text>
+      <rect x="28" y="236" width="204" height="62" rx="16" class="card"/>
+      <text x="48" y="272" class="s">Lite Voice: 320 MB</text>
+      <rect x="28" y="314" width="204" height="62" rx="16" class="card"/>
+      <text x="48" y="350" class="s">Studio Voice: 1.4 GB</text>
+      <rect x="28" y="398" width="204" height="46" rx="17" class="peach"/>
+      <text x="65" y="428" class="label">Download model</text>
+    </g>
+
+    <path d="M1325 235 L1385 235" class="arrow"/>
+
+    <g transform="translate(1400 0)">
+      <rect class="phone" width="260" height="470" rx="34"/>
+      <text x="28" y="58" class="h">Download</text>
+      <text x="28" y="90" class="s">Install + verify model.</text>
+      <circle cx="130" cy="205" r="66" class="peach2"/>
+      <path d="M130 139 A66 66 0 1 1 72 237" class="line" style="stroke:#7da884;stroke-width:10"/>
+      <text x="98" y="214" class="h">72%</text>
+      <rect x="28" y="302" width="204" height="74" rx="18" class="card"/>
+      <text x="48" y="333" class="label">Verifying</text>
+      <text x="48" y="358" class="s">Checksum before ready</text>
+      <rect x="28" y="398" width="204" height="46" rx="17" class="green2"/>
+      <text x="61" y="428" class="label">Retry if needed</text>
+    </g>
+
+    <path d="M1675 235 L1735 235" class="arrow"/>
+
+    <g transform="translate(1750 0)">
+      <rect class="phone" width="260" height="470" rx="34"/>
+      <text x="28" y="58" class="h">Ready</text>
+      <text x="28" y="90" class="s">Offline voice installed.</text>
+      <circle cx="130" cy="182" r="62" class="green2"/>
+      <path d="M95 184 L122 211 L170 154" class="line" style="stroke:#7da884;stroke-width:9"/>
+      <rect x="28" y="276" width="204" height="62" rx="16" class="card"/>
+      <text x="48" y="312" class="s">Sarah, David, Emily</text>
+      <rect x="28" y="370" width="204" height="56" rx="20" class="peach"/>
+      <text x="77" y="405" class="label">Start importing</text>
+    </g>
+  </g>
+
+  <g transform="translate(70 800)">
+    <text x="0" y="-28" class="h">Main narration flow</text>
+
+    <g transform="translate(0 0)">
+      <rect class="phone" width="260" height="470" rx="34"/>
+      <text x="28" y="58" class="h">Import</text>
+      <text x="28" y="90" class="s">Create a narration draft.</text>
+      <rect x="28" y="126" width="204" height="58" rx="16" class="card"/>
+      <text x="56" y="162" class="label">Paste Text</text>
+      <rect x="28" y="202" width="204" height="58" rx="16" class="card"/>
+      <text x="56" y="238" class="label">Import PDF</text>
+      <rect x="28" y="278" width="204" height="58" rx="16" class="card"/>
+      <text x="56" y="314" class="label">Article Link</text>
+      <rect x="28" y="354" width="204" height="58" rx="16" class="card"/>
+      <text x="56" y="390" class="label">EPUB</text>
+    </g>
+
+    <path d="M275 235 L335 235" class="arrow"/>
+
+    <g transform="translate(350 0)">
+      <rect class="phone" width="260" height="470" rx="34"/>
+      <text x="28" y="58" class="h">Preview</text>
+      <text x="28" y="90" class="s">Check extraction quality.</text>
+      <rect x="28" y="126" width="204" height="210" rx="18" class="card"/>
+      <line x1="52" y1="162" x2="202" y2="162" class="soft"/>
+      <line x1="52" y1="198" x2="204" y2="198" class="soft"/>
+      <line x1="52" y1="234" x2="178" y2="234" class="soft"/>
+      <line x1="52" y1="270" x2="196" y2="270" class="soft"/>
+      <text x="42" y="366" class="s">1,240 words • 8 min</text>
+      <rect x="28" y="394" width="204" height="46" rx="17" class="peach"/>
+      <text x="81" y="424" class="label">Choose voice</text>
+    </g>
+
+    <path d="M625 235 L685 235" class="arrow"/>
+
+    <g transform="translate(700 0)">
+      <rect class="phone" width="260" height="470" rx="34"/>
+      <text x="28" y="58" class="h">Voice</text>
+      <text x="28" y="90" class="s">Presets, not engines.</text>
+      <rect x="28" y="124" width="204" height="62" rx="16" class="peach2"/>
+      <text x="50" y="160" class="label">Sarah / Warm</text>
+      <rect x="28" y="202" width="204" height="62" rx="16" class="card"/>
+      <text x="50" y="238" class="label">David / Pro</text>
+      <rect x="28" y="280" width="204" height="62" rx="16" class="card"/>
+      <text x="50" y="316" class="label">Emily / Friendly</text>
+      <line x1="48" y1="376" x2="206" y2="376" class="soft"/>
+      <circle cx="130" cy="376" r="11" class="green"/>
+      <text x="96" y="406" class="s">Speed 1.0x</text>
+      <rect x="28" y="420" width="204" height="36" rx="14" class="green2"/>
+      <text x="70" y="443" class="s">Offline available</text>
+    </g>
+
+    <path d="M975 235 L1035 235" class="arrow"/>
+
+    <g transform="translate(1050 0)">
+      <rect class="phone" width="260" height="470" rx="34"/>
+      <text x="28" y="58" class="h">Generate</text>
+      <text x="28" y="90" class="s">Local narration output.</text>
+      <path d="M48 210 C72 145 92 275 120 210 S168 145 194 210 S222 250 232 210" class="line"/>
+      <circle cx="130" cy="238" r="34" class="peach"/>
+      <polygon points="120,220 120,256 152,238" fill="#201d19"/>
+      <text x="68" y="314" class="label">Progress: 100%</text>
+      <rect x="28" y="360" width="204" height="48" rx="18" class="peach"/>
+      <text x="88" y="390" class="label">Save MP3</text>
+      <rect x="28" y="420" width="204" height="36" rx="14" class="green2"/>
+      <text x="105" y="443" class="s">Share</text>
+    </g>
+  </g>
+
+  <g transform="translate(1500 930)">
+    <rect x="0" y="0" width="560" height="250" rx="24" class="card"/>
+    <text x="34" y="50" class="h">Stage gate rule</text>
+    <text x="34" y="88" class="b">Do not expand scope until the current gate proves the riskiest assumption.</text>
+    <text x="34" y="132" class="s">Gate 1: device/model feasibility</text>
+    <text x="34" y="162" class="s">Gate 2: onboarding completion</text>
+    <text x="34" y="192" class="s">Gate 3: pasted text narration MVP</text>
+    <text x="34" y="222" class="s">Gate 4+: documents, export quality, beta</text>
+  </g>
+</svg>

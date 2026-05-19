@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iris — Onboarding Prototype</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #e8e0d8;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+.phone {
+  width: 390px;
+  min-height: 780px;
+  max-height: 860px;
+  background: #faf6f0;
+  border-radius: 40px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.status-bar {
+  padding: 16px 28px 8px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3d3629;
+  flex-shrink: 0;
+}
+.screen {
+  flex: 1;
+  display: none;
+  flex-direction: column;
+  padding: 12px 28px 32px;
+  overflow-y: auto;
+}
+.screen.active { display: flex; }
+
+/* Progress rail */
+.progress-rail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 8px 0 24px;
+  flex-shrink: 0;
+}
+.progress-step {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.progress-dot {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: #e0d8cc;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #8a7e6e;
+  transition: all 0.3s;
+}
+.progress-dot.done { background: #5b8c5a; color: #fff; }
+.progress-dot.active { background: #e8a87c; color: #fff; }
+.progress-line {
+  width: 32px; height: 2px;
+  background: #e0d8cc;
+  transition: background 0.3s;
+}
+.progress-line.done { background: #5b8c5a; }
+
+h1 {
+  font-size: 24px; font-weight: 700; color: #2d2518;
+  margin-bottom: 6px; line-height: 1.2;
+}
+.subtitle {
+  font-size: 15px; color: #6b5e4e; line-height: 1.5;
+  margin-bottom: 20px;
+}
+.tiny {
+  font-size: 12px; color: #8a7e6e;
+  text-align: center; margin-top: 16px;
+}
+.field {
+  margin-bottom: 14px;
+}
+.field label {
+  display: block;
+  font-size: 13px; font-weight: 600; color: #4a3f32;
+  margin-bottom: 5px;
+}
+.field input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid #d4c8b8;
+  border-radius: 14px;
+  font-size: 15px;
+  background: #fff;
+  color: #2d2518;
+  outline: none;
+  transition: border 0.2s;
+}
+.field input:focus { border-color: #e8a87c; }
+.btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: #e8a87c; color: #fff; }
+.btn-primary:hover { background: #d9956a; }
+.btn-secondary { background: #f0e8dc; color: #4a3f32; }
+.btn-secondary:hover { background: #e5daca; }
+.btn-green { background: #5b8c5a; color: #fff; }
+.btn-green:hover { background: #4d7a4c; }
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid #d4c8b8;
+  color: #4a3f32;
+}
+.link {
+  text-align: center;
+  font-size: 14px; color: #e8a87c; font-weight: 600;
+  cursor: pointer; margin-top: 14px;
+}
+.link:hover { text-decoration: underline; }
+.divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 16px 0;
+  color: #8a7e6e; font-size: 12px;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px; background: #d4c8b8;
+}
+
+/* Device card */
+.device-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border: 1.5px solid #e0d8cc;
+}
+.device-card h3 { font-size: 15px; color: #2d2518; margin-bottom: 3px; }
+.device-card .spec { font-size: 13px; color: #6b5e4e; }
+.device-specs {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-top: 12px;
+}
+.spec-badge {
+  background: #f0e8dc;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #4a3f32; font-weight: 500;
+}
+.check-icon {
+  display: flex; align-items: center; gap: 6px;
+  color: #5b8c5a; font-weight: 600; font-size: 14px;
+  margin-top: 12px;
+}
+
+/* Model card */
+.model-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 12px;
+  border: 1.5px solid #e0d8cc;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.model-card:hover { border-color: #e8a87c; }
+.model-card.selected {
+  border-color: #e8a87c;
+  background: #fef8f2;
+}
+.model-card .rec-badge {
+  position: absolute;
+  top: 16px; right: 16px;
+  background: #e8a87c; color: #fff;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 10px; border-radius: 20px;
+}
+.model-card h3 { font-size: 16px; color: #2d2518; margin-bottom: 4px; }
+.model-card .quality { font-size: 13px; color: #6b5e4e; margin-bottom: 10px; }
+.model-stats {
+  display: flex; gap: 16px;
+  font-size: 12px; color: #8a7e6e;
+}
+.model-stats span { display: flex; align-items: center; gap: 4px; }
+
+/* Download progress */
+.download-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 24px;
+  text-align: center;
+  border: 1.5px solid #e0d8cc;
+}
+.download-card h3 { font-size: 16px; color: #2d2518; margin-bottom: 4px; }
+.download-card .status { font-size: 13px; color: #6b5e4e; margin-bottom: 16px; }
+.progress-bar-wrap {
+  width: 100%; height: 8px;
+  background: #e0d8cc;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: #e8a87c;
+  border-radius: 4px;
+  transition: width 0.5s;
+}
+.progress-pct { font-size: 14px; font-weight: 700; color: #2d2518; }
+.progress-size { font-size: 12px; color: #8a7e6e; margin-top: 2px; }
+
+/* Ready */
+.ready-icon {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: #5b8c5a;
+  display: flex; align-items: center; justify-content: center;
+  margin: 20px auto 16px;
+  font-size: 32px; color: #fff;
+}
+.voice-preview-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 16px 20px;
+  display: flex; align-items: center; gap: 14px;
+  margin: 16px 0;
+  border: 1.5px solid #e0d8cc;
+}
+.voice-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: #f0e8dc;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.voice-info { flex: 1; }
+.voice-info h4 { font-size: 14px; color: #2d2518; }
+.voice-info .label { font-size: 12px; color: #8a7e6e; }
+.play-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: #e8a87c;
+  border: none;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.play-btn:hover { background: #d9956a; }
+
+/* Import screen */
+.import-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+.import-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 20px 16px;
+  text-align: center;
+  border: 1.5px solid #e0d8cc;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.import-card:hover { border-color: #e8a87c; transform: translateY(-1px); }
+.import-icon {
+  font-size: 28px; margin-bottom: 8px;
+}
+.import-card h4 { font-size: 14px; color: #2d2518; margin-bottom: 2px; }
+.import-card .hint { font-size: 11px; color: #8a7e6e; }
+.offline-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #e8f0e0; color: #4d7a4c;
+  font-size: 11px; font-weight: 600;
+  padding: 4px 10px; border-radius: 20px;
+  margin-top: 16px;
+}
+
+/* Consent toggle */
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0;
+}
+.toggle-row span { font-size: 13px; color: #4a3f32; }
+.toggle {
+  width: 44px; height: 26px;
+  border-radius: 13px;
+  background: #d4c8b8;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.toggle.on { background: #e8a87c; }
+.toggle::after {
+  content: '';
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  position: absolute;
+  top: 2px; left: 2px;
+  transition: transform 0.3s;
+}
+.toggle.on::after { transform: translateX(18px); }
+.check-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin: 10px 0;
+}
+.check-row input[type=checkbox] {
+  margin-top: 2px; accent-color: #e8a87c;
+}
+.check-row label { font-size: 13px; color: #4a3f32; line-height: 1.4; }
+
+/* Spinner */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid #e0d8cc;
+  border-top-color: #e8a87c;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 20px auto;
+}
+
+/* Breadcrumbs */
+.breadcrumb {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; color: #8a7e6e;
+  margin-bottom: 4px; flex-wrap: wrap;
+}
+.breadcrumb span {
+  color: #6b5e4e; font-weight: 500;
+}
+.breadcrumb .sep { color: #c4b8a8; margin: 0 2px; }
+.breadcrumb .active-crumb { color: #e8a87c; font-weight: 700; }
+.back-row {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+}
+.back-arrow {
+  font-size: 20px; cursor: pointer; color: #e8a87c;
+  text-decoration: none; line-height: 1;
+}
+.back-arrow:hover { color: #d9956a; }
+
+/* Voice selector inline (on preview page) */
+.voice-selector {
+  margin-top: 16px;
+}
+.voice-selector h3 {
+  font-size: 15px; color: #2d2518; margin-bottom: 10px;
+}
+.voice-card-mini {
+  background: #fff;
+  border: 1.5px solid #e0d8cc;
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.voice-card-mini:hover { border-color: #e8a87c; }
+.voice-card-mini.selected {
+  border-color: #e8a87c;
+  background: #fef8f2;
+}
+.voice-card-mini .voice-dot {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: #f0e8dc;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.voice-card-mini .voice-details { flex: 1; }
+.voice-card-mini .voice-details h4 { font-size: 14px; color: #2d2518; }
+.voice-card-mini .voice-details .desc { font-size: 12px; color: #8a7e6e; }
+.voice-card-mini .mini-play {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: #f0e8dc;
+  border: none;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.voice-card-mini .mini-play:hover { background: #e8a87c; color: #fff; }
+
+/* Saved library */
+.library-item {
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 10px;
+  border: 1.5px solid #e0d8cc;
+  display: flex; align-items: center; gap: 14px;
+  position: relative;
+}
+.library-item .lib-icon {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  background: #f0e8dc;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.library-item .lib-info { flex: 1; min-width: 0; }
+.library-item .lib-info h4 {
+  font-size: 14px; color: #2d2518;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.library-item .lib-info .lib-meta {
+  font-size: 12px; color: #8a7e6e;
+  display: flex; gap: 12px; margin-top: 2px;
+}
+.library-item .lib-duration {
+  font-size: 13px; font-weight: 600; color: #4a3f32;
+  flex-shrink: 0;
+}
+
+/* Ellipsis menu */
+.ellipsis-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #6b5e4e;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+.ellipsis-btn:hover { background: #f0e8dc; }
+.ellipsis-menu {
+  position: absolute;
+  right: 0; top: 36px;
+  background: #fff;
+  border: 1.5px solid #e0d8cc;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  z-index: 10;
+  overflow: hidden;
+  min-width: 140px;
+  display: none;
+}
+.ellipsis-menu.show { display: block; }
+.ellipsis-menu .menu-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px;
+  font-size: 14px; color: #2d2518;
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+.ellipsis-menu .menu-item:hover { background: #f8f4ee; }
+.ellipsis-menu .menu-item.danger { color: #d44; }
+
+/* Saved toast */
+.saved-toast {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #e8f0e0;
+  color: #4d7a4c;
+  font-size: 14px; font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 24px;
+  margin-bottom: 12px;
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>🔋</span>
+  </div>
+
+  <!-- Progress Rail -->
+  <div class="progress-rail" id="progressRail" style="display:none">
+    <div class="progress-step">
+      <div class="progress-dot" id="dot1">1</div>
+      <div class="progress-line" id="line1"></div>
+    </div>
+    <div class="progress-step">
+      <div class="progress-dot" id="dot2">2</div>
+      <div class="progress-line" id="line2"></div>
+    </div>
+    <div class="progress-step">
+      <div class="progress-dot" id="dot3">3</div>
+      <div class="progress-line" id="line3"></div>
+    </div>
+    <div class="progress-step">
+      <div class="progress-dot" id="dot4">4</div>
+    </div>
+  </div>
+
+  <!-- S0: Welcome -->
+  <div class="screen active" id="s0">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding-top:40px;">
+      <img src="logo.jpg" alt="Iris" style="width:180px;height:180px;border-radius:32px;margin:0 auto 24px;display:block;box-shadow:0 6px 24px rgba(0,0,0,0.12);">
+      <p class="subtitle" style="text-align:center;margin-top:8px;">
+        Turn text into spoken audio.<br>Right on your phone, offline.
+      </p>
+    </div>
+    <button class="btn btn-primary" onclick="goTo('s1')">Get started</button>
+    <div class="link" onclick="goTo('s1')">I already have an account</div>
+    <div class="tiny">Your documents stay on this device by default.</div>
+  </div>
+
+  <!-- S1: Create Account -->
+  <div class="screen" id="s1">
+    <h1>Create your account</h1>
+    <p class="subtitle">Your voice preferences sync online, but your documents and audio stay on this phone.</p>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="email" placeholder="you@example.com">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="At least 8 characters">
+    </div>
+    <div class="field">
+      <label>First name <span style="color:#8a7e6e;font-weight:400;">(optional)</span></label>
+      <input type="text" id="name" placeholder="How should we call you?">
+    </div>
+    <div class="check-row" style="margin-top:8px;">
+      <input type="checkbox" id="marketingConsent">
+      <label for="marketingConsent">Send me product updates and tips (you can unsubscribe anytime)</label>
+    </div>
+    <button class="btn btn-primary" onclick="createAccount()">Create account</button>
+    <div class="link" onclick="skipAccount()">Continue local-only</div>
+    <div class="tiny" style="margin-top:20px;">Your documents and generated audio never leave this device.</div>
+  </div>
+
+  <!-- S2: Device Check -->
+  <div class="screen" id="s2">
+    <h1>Checking this phone</h1>
+    <p class="subtitle">Finding the best offline voice model for your device.</p>
+    <div class="spinner" id="deviceSpinner"></div>
+    <div class="device-card" id="deviceResult" style="display:none;">
+      <h3>Samsung Galaxy A34</h3>
+      <div class="spec">Android 14 · 6 GB RAM</div>
+      <div class="device-specs">
+        <span class="spec-badge">ARM64</span>
+        <span class="spec-badge">42 GB free</span>
+        <span class="spec-badge">ONNX ready</span>
+      </div>
+      <div class="check-icon">✓ Compatible — Balanced performance</div>
+    </div>
+    <div style="flex:1;"></div>
+    <button class="btn btn-primary" id="deviceNextBtn" onclick="goTo('s3')" style="display:none;">View voice model</button>
+  </div>
+
+  <!-- S3: Choose Model -->
+  <div class="screen" id="s3">
+    <h1>Your voice model</h1>
+    <p class="subtitle">Recommended for your phone. You'll download it once and everything works offline after that.</p>
+
+    <div class="model-card selected" id="modelBalanced">
+      <div class="rec-badge">Best for this phone</div>
+      <h3>Iris Balanced Voice</h3>
+      <p class="quality">Natural quality · 3 voice styles</p>
+      <div class="model-stats">
+        <span>📦 420 MB download</span>
+        <span>💾 510 MB installed</span>
+      </div>
+      <div class="model-stats" style="margin-top:6px;">
+        <span>🎤 Sarah, David, Emily</span>
+      </div>
+    </div>
+
+    <div class="check-row" style="margin:12px 0;">
+      <input type="checkbox" id="wifiOnly" checked>
+      <label for="wifiOnly">Download over Wi-Fi only</label>
+    </div>
+
+    <button class="btn btn-primary" onclick="goTo('s4')">Download voice model</button>
+    <div class="tiny">~510 MB will be used on your phone.<br>You can remove it anytime in Settings.</div>
+  </div>
+
+  <!-- S4: Download Model -->
+  <div class="screen" id="s4">
+    <h1>Downloading voice model</h1>
+    <p class="subtitle" id="dlStatus">Iris Balanced Voice</p>
+    <div class="download-card">
+      <h3 id="dlPhaseText">Downloading…</h3>
+      <p class="status" id="dlPhaseSub">186 MB of 420 MB</p>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="dlBar" style="width:44%"></div>
+      </div>
+      <p class="progress-pct" id="dlPct">44%</p>
+      <p class="progress-size">~230 MB remaining</p>
+    </div>
+    <div style="flex:1;"></div>
+    <button class="btn btn-outline" id="dlRetryBtn" onclick="retryDownload()" style="display:none;">Retry download</button>
+    <div class="tiny" style="margin-top:12px;">Keep the app open while downloading.</div>
+  </div>
+
+  <!-- S5: Ready -->
+  <div class="screen" id="s5">
+    <div style="text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <div class="ready-icon">✓</div>
+      <h1 style="text-align:center;">You're all set</h1>
+      <p class="subtitle" style="text-align:center;">Iris Balanced Voice is installed and ready. Everything works offline now.</p>
+
+      <div class="voice-preview-card" style="text-align:left;">
+        <div class="voice-avatar">👩</div>
+        <div class="voice-info">
+          <h4>Sarah</h4>
+          <p class="label">Warm · Preview available</p>
+        </div>
+        <button class="play-btn" onclick="this.innerHTML='🔊'">▶</button>
+      </div>
+    </div>
+    <button class="btn btn-green" onclick="goTo('s6')">Start importing</button>
+  </div>
+
+  <!-- S6: Import Content -->
+  <div class="screen" id="s6">
+    <h1>Import content</h1>
+    <p class="subtitle">Choose what you want to turn into audio.</p>
+
+    <div class="import-grid">
+      <div class="import-card" onclick="goTo('s7')">
+        <div class="import-icon">📋</div>
+        <h4>Paste Text</h4>
+        <p class="hint">Write or paste anything</p>
+      </div>
+      <div class="import-card" onclick="this.style.background='#fef8f2'; this.style.borderColor='#e8a87c'; setTimeout(()=>this.style.background='',999)">
+        <div class="import-icon">📄</div>
+        <h4>Import PDF</h4>
+        <p class="hint">From your phone or cloud</p>
+      </div>
+      <div class="import-card" onclick="this.style.background='#fef8f2'; this.style.borderColor='#e8a87c'; setTimeout(()=>this.style.background='',999)">
+        <div class="import-icon">🔗</div>
+        <h4>Article Link</h4>
+        <p class="hint">Paste a URL</p>
+      </div>
+      <div class="import-card" onclick="this.style.background='#fef8f2'; this.style.borderColor='#e8a87c'; setTimeout(()=>this.style.background='',999)">
+        <div class="import-icon">📖</div>
+        <h4>EPUB</h4>
+        <p class="hint">E-book files</p>
+      </div>
+    </div>
+
+    <div style="flex:1;"></div>
+
+    <div class="offline-badge" style="align-self:flex-start;">
+      📡 Offline ready — Balanced Voice installed
+    </div>
+    <div class="link" style="margin-top:16px;color:#8a7e6e;font-weight:400;font-size:12px;">Advanced / Lab</div>
+  </div>
+
+  <!-- S7: Paste Text -->
+  <div class="screen" id="s7">
+    <div class="back-row">
+      <span class="back-arrow" onclick="goTo('s6')">←</span>
+      <h1 style="margin:0;font-size:20px;">Paste Text</h1>
+    </div>
+    <p class="subtitle">Paste or type the text you want to turn into spoken audio.</p>
+    <textarea id="pasteArea" style="flex:1;width:100%;min-height:200px;padding:14px;border:1.5px solid #d4c8b8;border-radius:14px;font-size:14px;line-height:1.6;color:#2d2518;background:#fff;resize:none;outline:none;font-family:inherit;" placeholder="Paste or type your text here...">The morning light crept through the curtains, painting golden stripes across the wooden floor. Outside, birds were already at work, their songs filling the crisp air. It was the kind of morning that made you want to stay in bed just a little longer, wrapped in the warmth of blankets and the promise of a slow day ahead.</textarea>
+    <div class="check-row" style="margin-top:12px;">
+      <div style="display:flex;gap:16px;font-size:13px;color:#6b5e4e;">
+        <span>📝 48 words</span>
+        <span>⏱ ~20 sec</span>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="goTo('s8')">Preview & continue</button>
+  </div>
+
+  <!-- S8: Content Preview + Voice Picker -->
+  <div class="screen" id="s8">
+    <div class="back-row">
+      <span class="back-arrow" onclick="goTo('s7')">←</span>
+      <h1 style="margin:0;font-size:20px;">Preview</h1>
+    </div>
+    <p class="subtitle">Review your text and choose a voice.</p>
+    <div style="background:#fff;border:1.5px solid #e0d8cc;border-radius:14px;padding:16px;max-height:160px;overflow-y:auto;">
+      <p style="font-size:14px;line-height:1.7;color:#2d2518;" id="previewText">The morning light crept through the curtains, painting golden stripes across the wooden floor. Outside, birds were already at work, their songs filling the crisp air. It was the kind of morning that made you want to stay in bed just a little longer, wrapped in the warmth of blankets and the promise of a slow day ahead.</p>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px;font-size:12px;color:#6b5e4e;">
+      <span style="background:#f0e8dc;padding:4px 10px;border-radius:12px;">48 words</span>
+      <span style="background:#f0e8dc;padding:4px 10px;border-radius:12px;">~20 seconds</span>
+      <span style="background:#e8f0e0;padding:4px 10px;border-radius:12px;color:#4d7a4c;">3 chunks</span>
+    </div>
+
+    <div class="voice-selector">
+      <h3>Choose a voice</h3>
+      <div class="voice-card-mini" id="voiceSarah" onclick="selectVoice('Sarah', this)">
+        <div class="voice-dot">👩</div>
+        <div class="voice-details">
+          <h4>Sarah</h4>
+          <p class="desc">Warm, conversational tone</p>
+        </div>
+        <button class="mini-play" onclick="event.stopPropagation();this.innerHTML=this.innerHTML==='▶'?'🔊':'▶'">▶</button>
+      </div>
+      <div class="voice-card-mini" id="voiceDavid" onclick="selectVoice('David', this)">
+        <div class="voice-dot">👨</div>
+        <div class="voice-details">
+          <h4>David</h4>
+          <p class="desc">Professional, clear delivery</p>
+        </div>
+        <button class="mini-play" onclick="event.stopPropagation();this.innerHTML=this.innerHTML==='▶'?'🔊':'▶'">▶</button>
+      </div>
+      <div class="voice-card-mini" id="voiceEmily" onclick="selectVoice('Emily', this)">
+        <div class="voice-dot">👩‍🦰</div>
+        <div class="voice-details">
+          <h4>Emily</h4>
+          <p class="desc">Friendly, natural rhythm</p>
+        </div>
+        <button class="mini-play" onclick="event.stopPropagation();this.innerHTML=this.innerHTML==='▶'?'🔊':'▶'">▶</button>
+      </div>
+
+      <div style="background:#fff;border:1.5px solid #e0d8cc;border-radius:14px;padding:12px 16px;margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;color:#4a3f32;font-weight:600;">Speed</span>
+          <span style="font-size:14px;font-weight:700;color:#e8a87c;" id="speedVal">1.0x</span>
+        </div>
+        <input type="range" min="0.5" max="2.0" step="0.1" value="1.0" style="width:100%;margin-top:6px;accent-color:#e8a87c;" oninput="document.getElementById('speedVal').textContent=this.value+'x'">
+      </div>
+    </div>
+
+    <div style="flex:1;"></div>
+    <div class="offline-badge" style="align-self:flex-start;margin-bottom:8px;">📡 Offline available</div>
+    <button class="btn btn-primary" id="generateBtn" disabled onclick="goTo('s10');animateGeneration()">Choose a voice to continue</button>
+    <button class="btn btn-outline" onclick="goTo('s7')" style="margin-top:6px;">Edit text</button>
+  </div>
+
+  <!-- S9: Choose Voice -->
+  <div class="screen" id="s9">
+    <div class="back-row">
+      <span class="back-arrow" onclick="goTo('s8')">←</span>
+      <div>
+        <div class="breadcrumb"><span onclick="goTo('s6')" style="cursor:pointer;">Import</span> <span class="sep">›</span> <span onclick="goTo('s7')" style="cursor:pointer;">Paste Text</span> <span class="sep">›</span> <span onclick="goTo('s8')" style="cursor:pointer;">Preview</span> <span class="sep">›</span> <span class="active-crumb">Choose Voice</span></div>
+        <h1 style="margin:0;font-size:20px;">Choose voice</h1>
+      </div>
+    </div>
+    <p class="subtitle">Select who reads your text.</p>
+
+    <div class="voice-preview-card" onclick="this.style.borderColor='#e8a87c';this.style.background='#fef8f2'" style="cursor:pointer;">
+      <div class="voice-avatar">👩</div>
+      <div class="voice-info">
+        <h4>Sarah</h4>
+        <p class="label">Warm, conversational tone</p>
+      </div>
+      <button class="play-btn" onclick="event.stopPropagation();this.innerHTML=this.innerHTML==='▶'?'🔊':'▶'">▶</button>
+    </div>
+
+    <div class="voice-preview-card" onclick="this.style.borderColor='#e8a87c';this.style.background='#fef8f2';document.querySelectorAll('.voice-preview-card')[0].style.borderColor='#e0d8cc';document.querySelectorAll('.voice-preview-card')[0].style.background='#fff';document.querySelectorAll('.voice-preview-card')[2].style.borderColor='#e0d8cc';document.querySelectorAll('.voice-preview-card')[2].style.background='#fff'" style="cursor:pointer;">
+      <div class="voice-avatar">👨</div>
+      <div class="voice-info">
+        <h4>David</h4>
+        <p class="label">Professional, clear delivery</p>
+      </div>
+      <button class="play-btn" onclick="event.stopPropagation();this.innerHTML=this.innerHTML==='▶'?'🔊':'▶'">▶</button>
+    </div>
+
+    <div class="voice-preview-card" onclick="this.style.borderColor='#e8a87c';this.style.background='#fef8f2';document.querySelectorAll('.voice-preview-card')[0].style.borderColor='#e0d8cc';document.querySelectorAll('.voice-preview-card')[0].style.background='#fff';document.querySelectorAll('.voice-preview-card')[1].style.borderColor='#e0d8cc';document.querySelectorAll('.voice-preview-card')[1].style.background='#fff'" style="cursor:pointer;">
+      <div class="voice-avatar">👩‍🦰</div>
+      <div class="voice-info">
+        <h4>Emily</h4>
+        <p class="label">Friendly, natural rhythm</p>
+      </div>
+      <button class="play-btn" onclick="event.stopPropagation();this.innerHTML=this.innerHTML==='▶'?'🔊':'▶'">▶</button>
+    </div>
+
+    <div style="background:#fff;border:1.5px solid #e0d8cc;border-radius:14px;padding:14px 16px;margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;color:#4a3f32;font-weight:600;">Speed</span>
+        <span style="font-size:14px;font-weight:700;color:#e8a87c;" id="speedVal">1.0x</span>
+      </div>
+      <input type="range" min="0.5" max="2.0" step="0.1" value="1.0" style="width:100%;margin-top:8px;accent-color:#e8a87c;" oninput="document.getElementById('speedVal').textContent=this.value+'x'">
+    </div>
+
+    <div style="flex:1;"></div>
+    <div class="offline-badge" style="align-self:flex-start;margin-bottom:8px;">📡 Offline available</div>
+    <button class="btn btn-primary" onclick="goTo('s10');animateGeneration()">Generate audio</button>
+  </div>
+
+  <!-- S10: Generate & Export -->
+  <div class="screen" id="s10">
+    <div class="back-row">
+      <span class="back-arrow" onclick="goTo('s6')">←</span>
+      <h1 style="margin:0;font-size:20px;">Generating audio</h1>
+    </div>
+    <p class="subtitle" id="genSubtitle" style="margin-top:4px;">Sarah is reading your text…</p>
+
+    <div style="background:#fff;border:1.5px solid #e0d8cc;border-radius:18px;padding:24px;text-align:center;margin-top:8px;">
+      <!-- Waveform placeholder -->
+      <div style="display:flex;align-items:flex-end;justify-content:center;gap:3px;height:80px;margin-bottom:20px;" id="waveform">
+        <div style="width:4px;height:20px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:35px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:50px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:40px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:60px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:45px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:70px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:55px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:65px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:48px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:58px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:38px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:52px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:42px;background:#d4c8b8;border-radius:2px;"></div>
+        <div style="width:4px;height:62px;background:#d4c8b8;border-radius:2px;"></div>
+      </div>
+      <div style="width:48px;height:48px;border-radius:50%;background:#e8a87c;display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:#fff;margin-bottom:8px;" id="playPauseBtn" onclick="this.innerHTML=this.innerHTML==='▶'?'⏸':'▶'">⏸</div>
+      <p class="progress-pct" id="genPct">0%</p>
+      <p class="progress-size" id="genStatus">Starting generation…</p>
+      <div class="progress-bar-wrap" style="margin-top:12px;">
+        <div class="progress-bar-fill" id="genBar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:16px;" id="savedToast"></div>
+    <button class="btn btn-green" id="saveBtn" onclick="saveGeneration()" style="display:none;">Save MP3</button>
+    <button class="btn btn-outline" id="viewSavedBtn" onclick="goTo('s11')" style="display:none;">View all saved</button>
+    <button class="btn btn-outline" id="shareBtn" onclick="this.textContent='✓ Shared'" style="display:none;margin-top:6px;">Share</button>
+    <button class="btn btn-outline" id="editBtn" onclick="goTo('s7')" style="display:none;margin-top:6px;">Edit & regenerate</button>
+  </div>
+
+  <!-- S11: Saved Library -->
+  <div class="screen" id="s11">
+    <div class="back-row">
+      <span class="back-arrow" onclick="goTo('s6')">←</span>
+      <h1 style="margin:0;font-size:20px;">Saved</h1>
+    </div>
+    <p class="subtitle" id="libraryCount">0 saved generations</p>
+    <div id="libraryList" style="flex:1;overflow-y:auto;">
+      <div style="text-align:center;color:#8a7e6e;padding:40px 20px;">
+        <div style="font-size:40px;margin-bottom:12px;">📂</div>
+        <p style="font-size:14px;">No saved audio yet.<br>Generate some audio and save it here.</p>
+        <button class="btn btn-primary" onclick="goTo('s6')" style="margin-top:16px;width:auto;padding:12px 28px;">Start importing</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let currentScreen = 's0';
+const screens = ['s0','s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11'];
+const progressAfter = ['s2','s3','s4','s5'];
+
+// Voice selection state
+let selectedVoice = null;
+
+// Saved generations store
+let savedGenerations = [];
+
+let dlInterval = null;
+let dlProgress = 0;
+let dlPhase = 0; // 0: downloading, 1: verifying, 2: installing
+
+function selectVoice(voiceName, el) {
+  selectedVoice = voiceName;
+  // Update visual selection
+  document.querySelectorAll('.voice-card-mini').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  // Update the generate button
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = false;
+  btn.textContent = 'Generate audio with ' + voiceName;
+  btn.style.background = '#e8a87c';
+  btn.style.color = '#fff';
+}
+
+function saveGeneration() {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  const dateStr = now.toLocaleDateString([], {month:'short',day:'numeric'});
+  const gen = {
+    id: Date.now(),
+    title: 'Pasted text — ' + (selectedVoice || 'Sarah'),
+    voice: selectedVoice || 'Sarah',
+    duration: '~20s',
+    words: '48 words',
+    date: dateStr + ' at ' + timeStr,
+    icon: selectedVoice === 'David' ? '👨' : (selectedVoice === 'Emily' ? '👩‍🦰' : '👩')
+  };
+  savedGenerations.unshift(gen);
+
+  // Update save button
+  const saveBtn = document.getElementById('saveBtn');
+  saveBtn.textContent = '✓ Saved';
+  saveBtn.style.background = '#5b8c5a';
+  saveBtn.disabled = true;
+
+  // Show view all saved button (explicit reset to clear any stale state)
+  const viewBtn = document.getElementById('viewSavedBtn');
+  viewBtn.style.setProperty('display', 'block', 'important');
+
+  // Show toast
+  const toast = document.getElementById('savedToast');
+  toast.innerHTML = '<span class="saved-toast">✓ Saved to library</span>';
+}
+
+function closeAllMenus() {
+  document.querySelectorAll('.ellipsis-menu').forEach(m => m.classList.remove('show'));
+}
+
+function toggleMenu(id, event) {
+  event.stopPropagation();
+  const menu = document.getElementById(id);
+  const wasOpen = menu.classList.contains('show');
+  closeAllMenus();
+  if (!wasOpen) menu.classList.add('show');
+}
+
+function deleteSaved(id) {
+  savedGenerations = savedGenerations.filter(g => g.id !== id);
+  renderLibrary();
+  closeAllMenus();
+}
+
+function shareSaved(id) {
+  const gen = savedGenerations.find(g => g.id === id);
+  if (gen) alert('Share: "' + gen.title + '" — would open system share sheet');
+  closeAllMenus();
+}
+
+function downloadSaved(id) {
+  const gen = savedGenerations.find(g => g.id === id);
+  if (gen) alert('Download: "' + gen.title + '" — would save MP3 to device');
+  closeAllMenus();
+}
+
+function renderLibrary() {
+  const list = document.getElementById('libraryList');
+  const countEl = document.getElementById('libraryCount');
+
+  if (savedGenerations.length === 0) {
+    countEl.textContent = '0 saved generations';
+    list.innerHTML = `
+      <div style="text-align:center;color:#8a7e6e;padding:40px 20px;">
+        <div style="font-size:40px;margin-bottom:12px;">📂</div>
+        <p style="font-size:14px;">No saved audio yet.<br>Generate some audio and save it here.</p>
+        <button class="btn btn-primary" onclick="goTo('s6')" style="margin-top:16px;width:auto;padding:12px 28px;">Start importing</button>
+      </div>`;
+    return;
+  }
+
+  countEl.textContent = savedGenerations.length + ' saved generation' + (savedGenerations.length !== 1 ? 's' : '');
+  list.innerHTML = savedGenerations.map(g => `
+    <div class="library-item">
+      <div class="lib-icon">${g.icon}</div>
+      <div class="lib-info">
+        <h4>${g.title}</h4>
+        <div class="lib-meta">
+          <span>${g.voice}</span>
+          <span>${g.date}</span>
+        </div>
+      </div>
+      <div class="lib-duration">${g.duration}</div>
+      <div style="position:relative;">
+        <button class="ellipsis-btn" onclick="toggleMenu('menu-${g.id}', event)">⋯</button>
+        <div class="ellipsis-menu" id="menu-${g.id}">
+          <button class="menu-item" onclick="shareSaved(${g.id})">📤 Share</button>
+          <button class="menu-item" onclick="downloadSaved(${g.id})">⬇ Download</button>
+          <button class="menu-item danger" onclick="deleteSaved(${g.id})">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function goTo(screenId) {
+  if (dlInterval) { clearInterval(dlInterval); dlInterval = null; }
+  closeAllMenus();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  currentScreen = screenId;
+  updateProgress(screenId);
+
+  if (screenId === 's2') animateDeviceCheck();
+  if (screenId === 's4') animateDownload();
+  if (screenId === 's11') renderLibrary();
+}
+
+function updateProgress(screenId) {
+  const rail = document.getElementById('progressRail');
+  if (progressAfter.includes(screenId)) {
+    rail.style.display = 'flex';
+  } else {
+    rail.style.display = 'none';
+  }
+
+  // Reset all dots
+  for (let i=1; i<=4; i++) {
+    const dot = document.getElementById('dot'+i);
+    const line = document.getElementById('line'+i);
+    dot.className = 'progress-dot';
+    dot.textContent = i;
+    if (line) line.className = 'progress-line';
+  }
+
+  const idx = screens.indexOf(screenId);
+  if (idx < 2) return;
+
+  // Map screens to progress steps
+  const stepMap = { s2:1, s3:2, s4:3, s5:4 };
+  const step = stepMap[screenId] || 1;
+
+  for (let i=1; i<=4; i++) {
+    const dot = document.getElementById('dot'+i);
+    const line = document.getElementById('line'+i);
+    if (i < step) {
+      dot.className = 'progress-dot done';
+      dot.textContent = '✓';
+      if (line) line.className = 'progress-line done';
+    } else if (i === step) {
+      dot.className = 'progress-dot active';
+      dot.textContent = i;
+    }
+  }
+
+  if (screenId === 's5') {
+    for (let i=1; i<=4; i++) {
+      const dot = document.getElementById('dot'+i);
+      const line = document.getElementById('line'+i);
+      dot.className = 'progress-dot done';
+      dot.textContent = '✓';
+      if (line) line.className = 'progress-line done';
+    }
+  }
+
+  // Hide rail on s6 (Import Content — post-onboarding)
+  if (screenId === 's6') rail.style.display = 'none';
+}
+
+function animateDeviceCheck() {
+  const spinner = document.getElementById('deviceSpinner');
+  const result = document.getElementById('deviceResult');
+  const btn = document.getElementById('deviceNextBtn');
+  spinner.style.display = 'block';
+  result.style.display = 'none';
+  btn.style.display = 'none';
+
+  setTimeout(() => {
+    spinner.style.display = 'none';
+    result.style.display = 'block';
+    btn.style.display = 'block';
+  }, 2000);
+}
+
+function animateDownload() {
+  dlProgress = 0;
+  dlPhase = 0;
+  updateDlUI();
+  if (dlInterval) clearInterval(dlInterval);
+
+  dlInterval = setInterval(() => {
+    if (dlPhase === 0) {
+      dlProgress += Math.random() * 4 + 2;
+      if (dlProgress >= 100) { dlProgress = 100; dlPhase = 1; }
+    } else if (dlPhase === 1) {
+      // verifying — schedule install then auto-advance
+      clearInterval(dlInterval);
+      dlInterval = null;
+      updateDlUI();
+      setTimeout(() => { dlPhase = 2; updateDlUI(); }, 1500);
+      setTimeout(() => goTo('s5'), 2700);
+    }
+    updateDlUI();
+  }, 300);
+}
+
+function updateDlUI() {
+  const bar = document.getElementById('dlBar');
+  const pct = document.getElementById('dlPct');
+  const phaseText = document.getElementById('dlPhaseText');
+  const phaseSub = document.getElementById('dlPhaseSub');
+  const statusLine = document.getElementById('dlStatus');
+  const retryBtn = document.getElementById('dlRetryBtn');
+
+  bar.style.width = dlProgress + '%';
+  pct.textContent = Math.round(dlProgress) + '%';
+
+  if (dlPhase === 0) {
+    phaseText.textContent = 'Downloading…';
+    phaseSub.textContent = Math.round(420 * dlProgress/100) + ' MB of 420 MB';
+    retryBtn.style.display = 'none';
+  } else if (dlPhase === 1) {
+    phaseText.textContent = 'Verifying…';
+    phaseSub.textContent = 'Checking file integrity';
+    bar.style.background = '#5b8c5a';
+    retryBtn.style.display = 'none';
+  } else if (dlPhase === 2) {
+    phaseText.textContent = 'Installed';
+    phaseSub.textContent = 'Iris Balanced Voice is ready';
+    bar.style.background = '#5b8c5a';
+    retryBtn.style.display = 'none';
+  }
+}
+
+function retryDownload() {
+  dlProgress = 0; dlPhase = 0;
+  document.getElementById('dlBar').style.background = '#e8a87c';
+  updateDlUI();
+  animateDownload();
+}
+
+function createAccount() {
+  const email = document.getElementById('email').value.trim();
+  const pwd = document.getElementById('password').value.trim();
+  if (!email || !pwd) {
+    alert('Please enter your email and password.');
+    return;
+  }
+  // Simulate account creation
+  goTo('s2');
+}
+
+function skipAccount() {
+  if (confirm('Continue without an account?\n\nYou can create one later from Settings. Your voice model and audio will still work offline.')) {
+    goTo('s2');
+  }
+}
+
+let genInterval = null;
+let genProgress = 0;
+
+function animateGeneration() {
+  genProgress = 0;
+  if (genInterval) clearInterval(genInterval);
+  document.getElementById('genBar').style.background = '#e8a87c';
+  document.getElementById('saveBtn').style.display = 'none';
+  document.getElementById('shareBtn').style.display = 'none';
+  document.getElementById('editBtn').style.display = 'none';
+  document.getElementById('viewSavedBtn').style.display = 'none';
+  document.getElementById('savedToast').innerHTML = '';
+  document.getElementById('saveBtn').textContent = 'Save MP3';
+  document.getElementById('saveBtn').style.background = '#5b8c5a';
+  document.getElementById('saveBtn').disabled = false;
+  const voice = selectedVoice || 'Sarah';
+  document.getElementById('genSubtitle').textContent = voice + ' is reading your text…';
+  document.getElementById('playPauseBtn').innerHTML = '⏸';
+  animateWaveform();
+
+  genInterval = setInterval(() => {
+    genProgress += Math.random() * 6 + 3;
+    if (genProgress >= 100) {
+      genProgress = 100;
+      clearInterval(genInterval);
+      genInterval = null;
+      document.getElementById('genBar').style.background = '#5b8c5a';
+      document.getElementById('genSubtitle').textContent = 'Your audio is ready';
+      document.getElementById('genStatus').textContent = '48 words · ~20 seconds';
+      document.getElementById('playPauseBtn').innerHTML = '▶';
+      document.getElementById('saveBtn').style.display = 'block';
+      document.getElementById('shareBtn').style.display = 'block';
+      document.getElementById('editBtn').style.display = 'block';
+      // Always show 'View all saved' if there are saved items
+      if (savedGenerations.length > 0) {
+        document.getElementById('viewSavedBtn').style.setProperty('display', 'block', 'important');
+      }
+      stopWaveform();
+    }
+    document.getElementById('genBar').style.width = genProgress + '%';
+    document.getElementById('genPct').textContent = Math.round(genProgress) + '%';
+    if (genProgress < 40) document.getElementById('genStatus').textContent = 'Generating chunk 1 of 3…';
+    else if (genProgress < 75) document.getElementById('genStatus').textContent = 'Generating chunk 2 of 3…';
+    else if (genProgress < 100) document.getElementById('genStatus').textContent = 'Generating chunk 3 of 3…';
+  }, 250);
+}
+
+function resetGeneration() {
+  genProgress = 0;
+  if (genInterval) clearInterval(genInterval);
+  genInterval = null;
+  document.getElementById('genBar').style.width = '0%';
+  document.getElementById('genBar').style.background = '#e8a87c';
+  document.getElementById('genPct').textContent = '0%';
+  document.getElementById('genStatus').textContent = 'Starting generation…';
+  document.getElementById('genSubtitle').textContent = 'Sarah is reading your text…';
+  document.getElementById('saveBtn').style.display = 'none';
+  document.getElementById('shareBtn').style.display = 'none';
+  document.getElementById('editBtn').style.display = 'none';
+  stopWaveform();
+}
+
+let waveformInterval = null;
+function animateWaveform() {
+  if (waveformInterval) clearInterval(waveformInterval);
+  const bars = document.querySelectorAll('#waveform div');
+  const heights = [20,35,50,40,60,45,70,55,65,48,58,38,52,42,62];
+  waveformInterval = setInterval(() => {
+    bars.forEach((bar, i) => {
+      const variance = Math.random() * 30 - 15;
+      const h = Math.max(6, heights[i] + variance);
+      bar.style.height = h + 'px';
+    });
+  }, 120);
+}
+
+function stopWaveform() {
+  if (waveformInterval) clearInterval(waveformInterval);
+  waveformInterval = null;
+  const bars = document.querySelectorAll('#waveform div');
+  const heights = [20,35,50,40,60,45,70,55,65,48,58,38,52,42,62];
+  bars.forEach((bar, i) => { bar.style.height = heights[i] + 'px'; });
+}
+
+// wrap goTo to clean up intervals
+const origGoTo = goTo;
+goTo = function(screenId) {
+  if (genInterval) { clearInterval(genInterval); genInterval = null; }
+  if (waveformInterval) { clearInterval(waveformInterval); waveformInterval = null; }
+  if (dlInterval) { clearInterval(dlInterval); dlInterval = null; }
+  origGoTo(screenId);
+};
+
+// Initialize
+updateProgress('s0');
+
+// Close ellipsis menus on outside click
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.ellipsis-btn') && !e.target.closest('.ellipsis-menu')) {
+    closeAllMenus();
+  }
+});
+</script>
+
+</body>
+</html>
